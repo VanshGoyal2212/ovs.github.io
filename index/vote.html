@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Voting System</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    width: 90%;
+    max-width: 800px;
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    opacity: 0.7;
+    margin-bottom: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.party {
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.2);
+    padding: 20px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+    position: relative;
+}
+
+.party:hover {
+    transform: scale(1.05);
+    border-color: #00ffd5;
+}
+
+.party.active {
+    background: #00ffd5;
+    color: black;
+    transform: scale(1.08);
+    font-weight: bold;
+}
+
+.key {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.count {
+    margin-top: 8px;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* Popup */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    color: black;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    animation: pop 0.3s ease;
+}
+
+@keyframes pop {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+button {
+    margin-top: 10px;
+    padding: 8px 15px;
+    border: none;
+    background: #00b894;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🗳️ Smart Voting System</h1>
+    <div class="subtitle">Press 1, 2, 3, 4 or click to vote</div>
+
+    <div class="grid">
+        <div class="party" data-party="Party A" id="p1">
+            Party A <div class="key">1</div>
+            <div class="count">Votes: <span>0</span></div>
+        </div>
+
+        <div class="party" data-party="Party B" id="p2">
+            Party B <div class="key">2</div>
+            <div class="count">Votes: <span>0</span></div>
+        </div>
+
+        <div class="party" data-party="Party C" id="p3">
+            Party C <div class="key">3</div>
+            <div class="count">Votes: <span>0</span></div>
+        </div>
+
+        <div class="party" data-party="Party D" id="p4">
+            Party D <div class="key">4</div>
+            <div class="count">Votes: <span>0</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Popup -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h2 id="msg">Vote Confirmed</h2>
+        <button onclick="closeModal()">OK</button>
+    </div>
+</div>
+
+<script>
+const keysMap = {
+    "1": "p1",
+    "2": "p2",
+    "3": "p3",
+    "4": "p4"
+};
+
+let voted = false;
+
+// reset highlight
+function reset() {
+    document.querySelectorAll(".party").forEach(p => {
+        p.classList.remove("active");
+    });
+}
+
+// increase vote count
+function addVote(el) {
+    let span = el.querySelector(".count span");
+    span.innerText = parseInt(span.innerText) + 1;
+}
+
+// show popup
+function showModal(text) {
+    document.getElementById("msg").innerText = text;
+    document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+
+// voting logic
+function vote(partyEl) {
+    if (voted) {
+        showModal("❌ You have already voted!");
+        return;
+    }
+
+    voted = true;
+
+    reset();
+    partyEl.classList.add("active");
+
+    addVote(partyEl);
+
+    showModal("✅ You voted for " + partyEl.dataset.party);
+}
+
+// keyboard support
+document.addEventListener("keydown", (event) => {
+    if (keysMap[event.key]) {
+        let el = document.getElementById(keysMap[event.key]);
+        vote(el);
+    }
+});
+
+// click support
+document.querySelectorAll(".party").forEach(p => {
+    p.addEventListener("click", () => vote(p));
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Officer Dashboard</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),
+    url("background.jpg");
+    background-size:cover;
+    background-position:center;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.dashboard{
+    width:500px;
+    background:white;
+    padding:35px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+.dashboard h1{
+    text-align:center;
+    color:#ff6f00;
+    margin-bottom:5px;
+}
+
+.dashboard h3{
+    text-align:center;
+    color:#444;
+    margin-bottom:25px;
+}
+
+label{
+    font-size:17px;
+    font-weight:bold;
+    display:block;
+    margin-bottom:8px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    font-size:16px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    outline:none;
+    margin-bottom:20px;
+}
+
+input:focus{
+    border:2px solid #ff6f00;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    font-size:18px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#ff6f00;
+    color:white;
+    margin-top:10px;
+}
+
+button:hover{
+    background:#e65c00;
+}
+
+.logout{
+    background:#d32f2f;
+}
+
+.logout:hover{
+    background:#b71c1c;
+}
+
+#otpSection{
+
+    margin-top:25px;
+
+}
+
+#otpSection label{
+
+    display:block;
+
+    font-size:17px;
+
+    font-weight:bold;
+
+    margin-bottom:8px;
+
+}
+
+#otpSection input{
+
+    width:100%;
+
+    padding:12px;
+
+    border:1px solid #ccc;
+
+    border-radius:8px;
+
+    font-size:16px;
+
+    margin-bottom:15px;
+
+    outline:none;
+
+}
+
+#otpSection input:focus{
+
+    border:2px solid #ff6f00;
+
+}
+
+#otpSection button{
+
+    width:100%;
+
+    padding:12px;
+
+    background:#28a745;
+
+    color:white;
+
+    border:none;
+
+    border-radius:8px;
+
+    font-size:18px;
+
+    cursor:pointer;
+
+}
+
+#otpSection button:hover{
+
+    background:#218838;
+
+}
+
+#fingerprintSection{
+
+    margin-top:20px;
+
+    text-align:center;
+
+}
+
+#fingerprintSection button{
+
+    width:100%;
+
+    padding:12px;
+
+    background:#007bff;
+
+    color:white;
+
+    border:none;
+
+    border-radius:8px;
+
+    font-size:18px;
+
+    cursor:pointer;
+
+}
+
+#fingerprintSection button:hover{
+
+    background:#0056b3;
+
+}
+
+#otpSection{
+
+    display:none;
+
+    background:white;
+
+    padding:20px;
+
+    margin-top:20px;
+
+    border-radius:10px;
+
+    box-shadow:0 0 15px rgba(0,0,0,0.2);
+
+}
+#fingerprintSection{
+
+    display:none;
+
+    background:white;
+
+    padding:20px;
+
+    margin-top:20px;
+
+    border-radius:10px;
+
+    box-shadow:0 0 15px rgba(0,0,0,0.2);
+
+}
+</style>
+
+<script>
+
+let generatedOTP;
+
+// Generate OTP
+function generateOTP(){
+
+    let aadhaar = document.getElementById("aadhaar").value;
+
+    if(aadhaar.length != 12){
+
+        alert("Please Enter Valid 12 Digit Aadhaar Number");
+
+        return;
+
+    }
+     
+    let today = new Date().toDateString();
+
+
+    generatedOTP = Math.floor(100000 + Math.random() * 900000);
+
+    alert("Demo OTP : " + generatedOTP);
+
+    document.getElementById("otpSection").style.display = "block";
+
+}
+
+    
+
+// Verify OTP
+function verifyOTP(){
+
+    let userOTP = document.getElementById("otp").value;
+
+    if(userOTP == generatedOTP){
+
+        alert("OTP Verified Successfully");
+
+        document.getElementById("fingerprintSection").style.display = "block";
+
+    }
+
+    else{
+
+        alert("Incorrect OTP");
+
+    }
+
+}
+
+function logout(){
+    window.location.href="./pollingofficerlogin.html"
+}
+
+</script>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<h1>Online Voting System</h1>
+
+<h3>Officer Dashboard</h3>
+
+<label>Enter Voter Aadhaar Number</label>
+
+<input
+type="text"
+id="aadhaar"
+maxlength="12"
+placeholder="Enter 12 Digit Aadhaar Number">
+
+<button onclick="generateOTP()">
+Generate OTP
+</button>
+
+<button class="logout" onclick="logout()">
+Logout
+</button>
+
+
+</div>
+
+<div id="otpSection" style="display:none;">
+
+    <label>Enter OTP</label>
+
+    <input type="text" id="otp" maxlength="6" placeholder="Enter 6 Digit OTP">
+
+    <button onclick="verifyOTP()">
+        Verify OTP
+    </button>
+
+</div>
+
+<div id="fingerprintSection" style="display:none;">
+
+    <h3 style="margin-top:25px;">OTP Verified Successfully ✅</h3>
+
+    <button onclick="window.location.href='fingerprint.html'">
+        Continue to Fingerprint Verification
+    </button>
+
+</div>
+
+</body>
+</html>

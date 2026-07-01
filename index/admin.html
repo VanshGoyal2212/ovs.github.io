@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    background:linear-gradient(135deg,#0f172a,#1e3a8a,#2563eb);
+}
+
+.login-container{
+    width:400px;
+    background:#fff;
+    padding:40px;
+    border-radius:20px;
+    box-shadow:0 20px 40px rgba(0,0,0,.3);
+}
+
+.logo{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.logo h1{
+    color:#2563eb;
+    font-size:32px;
+}
+
+.logo p{
+    color:#666;
+    font-size:15px;
+}
+
+.input-group{
+    margin-bottom:20px;
+}
+
+.input-group label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:600;
+    color:#333;
+}
+
+.input-group input{
+    width:100%;
+    padding:13px 15px;
+    border:2px solid #ddd;
+    border-radius:10px;
+    font-size:15px;
+    transition:.3s;
+    outline:none;
+}
+
+.input-group input:focus{
+    border-color:#2563eb;
+}
+
+.password-box{
+    position:relative;
+}
+
+.password-box span{
+    position:absolute;
+    right:15px;
+    top:50%;
+    transform:translateY(-50%);
+    cursor:pointer;
+    font-size:18px;
+}
+
+.options{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    font-size:14px;
+}
+
+.options a{
+    color:#2563eb;
+    text-decoration:none;
+}
+
+.options a:hover{
+    text-decoration:underline;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#2563eb;
+    color:#fff;
+    font-size:17px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+#message{
+    text-align:center;
+    margin-top:15px;
+    font-weight:600;
+}
+
+.footer{
+    margin-top:20px;
+    text-align:center;
+    color:#777;
+    font-size:13px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="login-container">
+
+<div class="logo">
+<h1>ADMIN</h1>
+<p>Login to your dashboard</p>
+</div>
+
+<form id="loginForm">
+
+<div class="input-group">
+<label>Email Address</label>
+<input
+type="email"
+id="email"
+placeholder="Enter your email"
+required>
+</div>
+
+<div class="input-group">
+<label>Password</label>
+
+<div class="password-box">
+<input
+type="password"
+id="password"
+placeholder="Enter your password"
+required>
+
+<span id="togglePassword">👁</span>
+</div>
+
+</div>
+
+<div class="options">
+
+<label>
+<input type="checkbox">
+Remember Me
+</label>
+
+<a href="#">Forgot Password?</a>
+
+</div>
+
+<button type="submit" id="loginBtn">
+Login
+</button>
+
+<p id="message"></p>
+
+</form>
+
+<div class="footer">
+© 2026 Admin Panel
+</div>
+
+</div>
+
+<script type="module">
+import { auth, signInWithEmailAndPassword } from "./firebase.js";
+
+const loginForm = document.getElementById("loginForm");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const loginBtn = document.getElementById("loginBtn");
+const message = document.getElementById("message");
+const togglePassword = document.getElementById("togglePassword");
+
+// Show/Hide Password
+togglePassword.addEventListener("click", () => {
+    if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        togglePassword.textContent = "🙈";
+    } else {
+        passwordInput.type = "password";
+        togglePassword.textContent = "👁";
+    }
+});
+
+// Login
+loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!email || !password) {
+        message.style.color = "red";
+        message.textContent = "Please fill all fields.";
+        return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Logging in...";
+
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+
+        message.style.color = "green";
+        message.textContent = "Login Successful!";
+
+        setTimeout(() => {
+            window.location.href = "dashboard.html";
+        }, 1000);
+
+    } catch (error) {
+
+        let errorMessage = "Login Failed";
+
+        switch (error.code) {
+            case "auth/invalid-email":
+                errorMessage = "Invalid Email Address";
+                break;
+
+            case "auth/invalid-credential":
+                errorMessage = "Incorrect Email or Password";
+                break;
+
+            case "auth/too-many-requests":
+                errorMessage = "Too many attempts. Try again later.";
+                break;
+
+            default:
+                errorMessage = error.message;
+        }
+
+        message.style.color = "red";
+        message.textContent = errorMessage;
+
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login";
+    }
+});
+</script>
+</body>
+
+</html>

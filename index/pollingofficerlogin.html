@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polling Officer Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),
+               url("background.jpg");
+    background-size:cover;
+    background-position:center;
+}
+
+.login-box{
+    width:400px;
+    background:#fff;
+    padding:35px;
+    border-radius:15px;
+    box-shadow:0 15px 35px rgba(0,0,0,.3);
+}
+
+.logo{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.logo img{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    object-fit:cover;
+}
+
+.logo h2{
+    margin-top:10px;
+    color:#222;
+}
+
+.logo p{
+    color:#666;
+    font-size:14px;
+}
+
+.input-group{
+    margin-bottom:18px;
+}
+
+.input-group label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:600;
+}
+
+.input-group input{
+    width:100%;
+    padding:12px;
+    border:2px solid #ddd;
+    border-radius:8px;
+    font-size:15px;
+    outline:none;
+    transition:.3s;
+}
+
+.input-group input:focus{
+    border-color:#ff9933;
+}
+
+.password-box{
+    position:relative;
+}
+
+.password-box span{
+    position:absolute;
+    right:15px;
+    top:50%;
+    transform:translateY(-50%);
+    cursor:pointer;
+    user-select:none;
+}
+
+.options{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    font-size:14px;
+}
+
+.options a{
+    text-decoration:none;
+    color:#ff6600;
+}
+
+.options a:hover{
+    text-decoration:underline;
+}
+
+button{
+    width:100%;
+    padding:13px;
+    background:#ff9933;
+    color:white;
+    border:none;
+    border-radius:8px;
+    font-size:17px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#e67e00;
+}
+
+#message{
+    margin-top:15px;
+    text-align:center;
+    font-weight:600;
+}
+
+.back{
+    margin-top:20px;
+    text-align:center;
+}
+
+.back a{
+    text-decoration:none;
+    color:#0066cc;
+}
+
+.back a:hover{
+    text-decoration:underline;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="login-box">
+
+<div class="logo">
+
+<img src="./png-transparent-digital-india-government-of-india-prime-minister-of-india-ministry-of-electronics-and-information-technology-india-text-trademark-logo.png" alt="Election Logo">
+
+<h2>Polling Officer Login</h2>
+
+<p>Only Authorized Election Officers Can Login</p>
+
+</div>
+
+<form id="loginForm">
+
+<div class="input-group">
+
+<label>Email Address</label>
+
+<input
+type="email"
+id="email"
+placeholder="Enter Officer Email"
+required>
+
+</div>
+
+<div class="input-group">
+
+<label>Password</label>
+
+<div class="password-box">
+
+<input
+type="password"
+id="password"
+placeholder="Enter Password"
+required>
+
+<span id="togglePassword">👁</span>
+
+</div>
+
+</div>
+
+<div class="options">
+
+<label>
+
+<input type="checkbox">
+
+Remember Me
+
+</label>
+
+<a href="#">Forgot Password?</a>
+
+</div>
+
+<button type="submit" id="loginBtn">
+
+Login
+
+</button>
+
+<p id="message"></p>
+
+</form>
+
+<div class="back">
+
+<a href="index.html">← Back to Home</a>
+
+</div>
+
+</div>
+   <script type="module">
+import { auth, signInWithEmailAndPassword } from "./firebase.js";
+
+const loginForm = document.getElementById("loginForm");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const loginBtn = document.getElementById("loginBtn");
+const message = document.getElementById("message");
+const togglePassword = document.getElementById("togglePassword");
+
+// Show/Hide Password
+togglePassword.addEventListener("click", () => {
+    if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        togglePassword.textContent = "🙈";
+    } else {
+        passwordInput.type = "password";
+        togglePassword.textContent = "👁";
+    }
+});
+
+
+loginForm.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (email === "" || password === "") {
+        message.style.color = "red";
+        message.textContent = "Please fill all fields.";
+        return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Logging in...";
+
+    try {
+
+        // Firebase Login
+        const userCredential = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        console.log(userCredential.user);
+
+        message.style.color = "green";
+        message.textContent = "Login Successful!";
+
+        // Redirect to Officer Dashboard
+        setTimeout(() => {
+            window.location.href = "officerdashboard.html";
+        }, 1000);
+
+    } catch (error) {
+
+        let errorMessage = "";
+
+        switch (error.code) {
+
+            case "auth/invalid-email":
+                errorMessage = "Invalid Email Address";
+                break;
+
+            case "auth/invalid-credential":
+                errorMessage = "Incorrect Email or Password";
+                break;
+
+            case "auth/too-many-requests":
+                errorMessage = "Too many login attempts. Try again later.";
+                break;
+
+            default:
+                errorMessage = error.message;
+        }
+
+        message.style.color = "red";
+        message.textContent = errorMessage;
+
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login";
+    }
+
+});
+
+</script>
+</body>
+</html>
+   
